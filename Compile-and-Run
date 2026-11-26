@@ -1,6 +1,5 @@
-Compile:
-g++ -std=c++14 epiphyseal.cpp -o simulation_run
-Run:
-./simulation_run.exe
+Install Python dependencies with `python -m pip install pandas matplotlib`.
 
-  *Please note that I have named my file epipyseal.cpp however when compiling please use your file name instead
+Compile from the repository root with `g++ -std=c++14 Simulation.cpp -o simulation_run`.
+Run `./simulation_run` on macOS/Linux or `.\simulation_run.exe` in PowerShell.
+The example writes `epiphyseal_data.csv` and `Epiphyseal_Fusion_Graph.png`.
