@@ -12,7 +12,7 @@ python -m pip install pandas matplotlib
 python -m unittest discover -s tests -v
 ```
 
-The automated check builds the program in a temporary directory, then checks for the output CSV and PNG.
+The automated check builds the program in a temporary directory, verifies the full CSV against the reference at commit `771332b`, and checks the PNG signature. It also verifies that CSV-only runs skip plotting and that unavailable output paths cause a nonzero exit. The CSV uses LF line endings and a decimal point across operating systems.
 
 ## Example
 
