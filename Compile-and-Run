@@ -1,5 +1,6 @@
-Install Python dependencies with `python -m pip install pandas matplotlib`.
-
 Compile from the repository root with `g++ -std=c++14 Simulation.cpp -o simulation_run`.
-Run `./simulation_run` on macOS/Linux or `.\simulation_run.exe` in PowerShell.
-The example writes `epiphyseal_data.csv` and `Epiphyseal_Fusion_Graph.png`.
+On Windows, use `-o simulation_run.exe` for the output.
+
+For CSV only, run `./simulation_run --csv-only` on macOS/Linux or `.\simulation_run.exe --csv-only` in PowerShell.
+For CSV and PNG, install `pandas` and `matplotlib` with `python -m pip install pandas matplotlib`, then run `./simulation_run` or `.\simulation_run.exe`.
+The default example writes `epiphyseal_data.csv`, `plot_fusion.py`, and `Epiphyseal_Fusion_Graph.png` in the working directory.

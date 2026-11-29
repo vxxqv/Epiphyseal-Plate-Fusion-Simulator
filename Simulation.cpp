@@ -5,6 +5,7 @@
 #include <string>
 #include <cstdlib>
 #include <iomanip>
+#include <locale>
 
 
 class PhysiologicalFactor {
@@ -74,7 +75,7 @@ void printReferences() {
 }
 
 
-void runSimulation() {
+bool runSimulation() {
     const double INITIAL_CAPACITY = 100.0; 
     const double BASE_DEPLETION_RATE = 1.2; 
     const int SIMULATION_MONTHS = 100;
@@ -86,8 +87,12 @@ void runSimulation() {
     factors.push_back(std::make_unique<FGFR3>());
     factors.push_back(std::make_unique<Somatostatin>());
 
-    std::ofstream csvFile("epiphyseal_data.csv");
-    
+    std::ofstream csvFile("epiphyseal_data.csv", std::ios::binary);
+    if (!csvFile) {
+        std::cerr << "[-] Could not open epiphyseal_data.csv for writing.\n";
+        return false;
+    }
+    csvFile.imbue(std::locale::classic());
     
     csvFile << "Time_Months";
     for (const auto& factor : factors) {
@@ -108,15 +113,26 @@ void runSimulation() {
         csvFile << "\n";
     }
     csvFile.close();
+    if (!csvFile) {
+        std::cerr << "[-] Could not finish writing epiphyseal_data.csv.\n";
+        return false;
+    }
     std::cout << "[+] Data successfully exported to epiphyseal_data.csv\n";
+    return true;
 }
 
 
-void generateAndRunGraph() {
+bool generateAndRunGraph() {
     std::ofstream pyScript("plot_fusion.py");
-    pyScript << "import pandas as pd\n"
-             << "import matplotlib.pyplot as plt\n"
-             << "import os\n\n"
+    if (!pyScript) {
+        std::cerr << "[-] Could not open plot_fusion.py for writing.\n";
+        return false;
+    }
+    pyScript << "import sys\n"
+             << "import pandas as pd\n"
+             << "import matplotlib\n"
+             << "matplotlib.use('Agg')\n"
+             << "import matplotlib.pyplot as plt\n\n"
              << "try:\n"
              << "    data = pd.read_csv('epiphyseal_data.csv')\n"
              << "    plt.figure(figsize=(12, 7))\n"
@@ -132,20 +148,43 @@ void generateAndRunGraph() {
              << "    plt.savefig('Epiphyseal_Fusion_Graph.png')\n"
              << "    print('[+] Graph successfully generated: Epiphyseal_Fusion_Graph.png')\n"
              << "except Exception as e:\n"
-             << "    print(f'Error generating graph: {e}')\n";
+             << "    print(f'Error generating graph: {e}', file=sys.stderr)\n"
+             << "    sys.exit(1)\n";
     pyScript.close();
+    if (!pyScript) {
+        std::cerr << "[-] Could not finish writing plot_fusion.py.\n";
+        return false;
+    }
 
-    std::cout << "[+] Launching graphing engine...\n";
+    std::cout << "[+] Launching graphing engine...\n" << std::flush;
     int result = system("python plot_fusion.py || python3 plot_fusion.py");
     if (result != 0) {
-        std::cerr << "[-] Failed to execute Python plotting script. Ensure matplotlib is installed.\n";
+        std::cerr << "[-] Plotting failed. The CSV remains in epiphyseal_data.csv.\n";
+        return false;
     }
+    return true;
 }
 
-int main() {
+int main(int argc, char* argv[]) {
+    const char* usage = "Usage: simulation_run [--csv-only | --help]\n";
+    bool csvOnly = false;
+    if (argc == 2 && std::string(argv[1]) == "--help") {
+        std::cout << usage;
+        return 0;
+    }
+    if (argc == 2 && std::string(argv[1]) == "--csv-only") {
+        csvOnly = true;
+    } else if (argc != 1) {
+        std::cerr << usage;
+        return 2;
+    }
     printReferences();
     std::cout << "Starting Epiphyseal Plate Fusion Simulation...\n";
-    runSimulation();
-    generateAndRunGraph();
+    if (!runSimulation()) {
+        return 1;
+    }
+    if (!csvOnly && !generateAndRunGraph()) {
+        return 1;
+    }
     return 0;
 }
